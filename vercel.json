@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/privacy", "destination": "https://helmutgames.com/privacy", "permanent": true },
+    { "source": "/support", "destination": "https://helmutgames.com/support#9toes", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

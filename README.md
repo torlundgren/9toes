@@ -4,7 +4,7 @@
 stakes borrowed from backgammon. Playable in the browser, with a Swift port of the engine
 that the iOS app builds against.
 
-Live site: [9toes.app](https://9toes.app/)
+Live site: [9toes.helmutgames.com](https://9toes.helmutgames.com/)
 
 The **iOS app lives in `9toes-ios`**, not here. It consumes this repo's Swift engine as a
 local package (`XCLocalSwiftPackageReference "../9toes/swift"`), so it expects `9toes` and
@@ -45,7 +45,7 @@ src/
     ai.ts          Move scoring, difficulty, cube decisions, commentary
     fixtures/      Shared golden fixtures (see Testing)
   components/    MiniBoard (decorative), DoublingCube
-  pages/         Landing, Privacy, Support
+  pages/         Landing
   App.tsx        The playable game
 swift/
   Sources/NineToesEngine/   Swift port of the same engine; consumed by 9toes-ios
@@ -58,7 +58,9 @@ docs/
   MVP_BACKEND_SPEC.md        Multiplayer design (not yet built)
 ```
 
-Routes: `/` landing · `/play` the game · `/privacy` · `/support`
+Routes: `/` landing · `/play` the game. `/privacy` and `/support` redirect to
+[helmutgames.com](https://helmutgames.com/) (see `vercel.json`), which hosts the
+privacy policy and support page for all Helmut Games titles.
 
 Game state lives in `App.tsx`; theme, board skin, and lifetime stats persist to
 `localStorage`. There is no backend — every game so far is local, against the AI or

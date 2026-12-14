@@ -16,7 +16,7 @@ export default function Landing() {
           <div className="nav-links">
             <a href="#mechanic">Mechanic</a>
             <a href="#variants">Variants</a>
-            <Link to="/support">Support</Link>
+            <a href="https://helmutgames.com/support#9toes">Support</a>
             <Link to="/play" className="play-cta">
               Play →
             </Link>
@@ -291,10 +291,10 @@ export default function Landing() {
               <h4>Etc.</h4>
               <ul>
                 <li>
-                  <Link to="/privacy">Privacy</Link>
+                  <a href="https://helmutgames.com/privacy">Privacy</a>
                 </li>
                 <li>
-                  <Link to="/support">Support</Link>
+                  <a href="https://helmutgames.com/support#9toes">Support</a>
                 </li>
               </ul>
             </div>
