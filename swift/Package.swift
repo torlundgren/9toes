@@ -17,6 +17,15 @@ let package = Package(
         .target(
             name: "NineToesEngine"
         ),
+        // Command-line tool: `swift run -c release selfplay --help`
+        .executableTarget(
+            name: "selfplay",
+            dependencies: ["NineToesEngine"]
+        ),
+        .testTarget(
+            name: "SelfPlayTests",
+            dependencies: ["selfplay", "NineToesEngine"]
+        ),
         .testTarget(
             name: "NineToesEngineTests",
             dependencies: ["NineToesEngine"],

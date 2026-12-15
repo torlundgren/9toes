@@ -147,12 +147,20 @@ private struct ScoredMove {
 
 /// Pick the best move for the current player using heuristic scoring
 public func pickMove(_ state: GameState, difficulty: Difficulty = .medium) -> Move? {
+    var rng = SystemRandomNumberGenerator()
+    return pickMove(state, difficulty: difficulty, using: &rng)
+}
+
+/// `pickMove` with the caller's random source, so a seeded game can be replayed
+public func pickMove<R: RandomNumberGenerator>(
+    _ state: GameState, difficulty: Difficulty = .medium, using rng: inout R
+) -> Move? {
     let moves = legalMoves(state)
     if moves.isEmpty { return nil }
 
     // Easy: 15% chance of random move (blunder)
-    if difficulty == .easy && Double.random(in: 0..<1) < 0.15 {
-        return moves.randomElement()
+    if difficulty == .easy && Double.random(in: 0..<1, using: &rng) < 0.15 {
+        return moves.randomElement(using: &rng)
     }
 
     // Score all moves
@@ -175,7 +183,7 @@ public func pickMove(_ state: GameState, difficulty: Difficulty = .medium) -> Mo
     }
 
     let top = scored.filter { $0.score >= best - threshold }
-    return top.randomElement()?.move
+    return top.randomElement(using: &rng)?.move
 }
 
 // MARK: - Position Evaluation
@@ -214,13 +222,19 @@ private func evaluatePosition(_ state: GameState, _ player: Player) -> Double {
 
 /// Should AI offer a double?
 public func shouldDouble(_ state: GameState) -> Bool {
+    var rng = SystemRandomNumberGenerator()
+    return shouldDouble(state, using: &rng)
+}
+
+/// `shouldDouble` with the caller's random source, so a seeded game can be replayed
+public func shouldDouble<R: RandomNumberGenerator>(_ state: GameState, using rng: inout R) -> Bool {
     guard canDouble(state) else { return false }
 
     let positionScore = evaluatePosition(state, state.turn)
 
     // Double when ahead - threshold scales with cube value (more cautious at higher stakes)
     let threshold = 15.0 + Double(state.cubeValue) * 3.0
-    return positionScore > threshold && Double.random(in: 0..<1) > 0.2
+    return positionScore > threshold && Double.random(in: 0..<1, using: &rng) > 0.2
 }
 
 /// Should AI accept a double?
