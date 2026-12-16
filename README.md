@@ -19,7 +19,8 @@ The twist: **your move dictates your opponent's next board.** Play the centre ce
 any board and your opponent must play in the centre board. If that board is already
 decided, they may play anywhere.
 
-Two win conditions are implemented as selectable variants:
+The web app offers two win conditions; the Swift engine, and so the iOS app, plays Classic
+only:
 
 | Variant | Win condition |
 | --- | --- |
@@ -32,7 +33,7 @@ Optional, off by default. Either player may offer to double the stakes before mo
 the opponent accepts (cube value doubles, opponent takes ownership and may redouble
 later) or declines (conceding the current stake). The AI has its own
 `shouldDouble` / `shouldAcceptDouble` heuristics. It matters most in match play —
-first to 7 points — where a well-timed double wins a match that straight game counting
+first to 5, 7 or 11 points — where a well-timed double wins a match that straight game counting
 would lose.
 
 ## Layout
@@ -80,7 +81,7 @@ npm run check:fixtures   # golden fixtures identical across both ports?
 npm run sync:fixtures    # repair drift: src/game/fixtures -> swift/
 ```
 
-Swift engine and app:
+Swift engine:
 
 ```sh
 cd swift
@@ -138,9 +139,10 @@ A side benefit worth preserving: because CI compiles the engine on Linux, an acc
 `import UIKit` or other Apple-only dependency fails the build. That keeps the engine
 portable for the server-side move validation in `docs/MVP_BACKEND_SPEC.md`.
 
-What CI does **not** cover is the iOS app itself, which lives in `9toes-ios` and has no CI
-of its own. A break there — including one caused by an engine change made here — surfaces
-only when someone opens Xcode.
+What CI here does **not** cover is the iOS app itself. `9toes-ios` has its own CI, which
+builds and tests the app against this repo's `main`, but only when something is pushed
+there. So an engine change made here that breaks the app surfaces on the next `9toes-ios`
+run, not on the pull request that caused it.
 
 ## Status
 
