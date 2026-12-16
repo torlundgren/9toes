@@ -145,7 +145,14 @@ private struct ScoredMove {
     let score: Double
 }
 
-/// Pick the best move for the current player using heuristic scoring
+/// How many moves ahead hard looks, counting its own. Keep in step with ai.ts.
+private let hardDepth = 4
+
+/// Hard picks at random among moves this close to its best, so games vary
+private let hardMargin = 3
+
+/// Pick a move for the current player: easy and medium score one move at a time,
+/// hard looks ahead
 public func pickMove(_ state: GameState, difficulty: Difficulty = .medium) -> Move? {
     var rng = SystemRandomNumberGenerator()
     return pickMove(state, difficulty: difficulty, using: &rng)
@@ -163,6 +170,13 @@ public func pickMove<R: RandomNumberGenerator>(
         return moves.randomElement(using: &rng)
     }
 
+    // Hard: look ahead, then pick among the moves that come out near-equal
+    if difficulty == .hard {
+        let scored = lookaheadScores(state, depth: hardDepth, margin: hardMargin)
+        let best = scored.map(\.score).max() ?? 0
+        return scored.filter { $0.score >= best - hardMargin }.randomElement(using: &rng)?.move
+    }
+
     // Score all moves
     var scored = moves.map { ScoredMove(move: $0, score: scoreMove(state, $0)) }
 
@@ -176,9 +190,7 @@ public func pickMove<R: RandomNumberGenerator>(
     switch difficulty {
     case .easy:
         threshold = 50  // Wide range - picks from many moves
-    case .hard:
-        threshold = 3   // Tight range - near-optimal
-    case .medium:
+    case .medium, .hard:  // Hard has already returned
         threshold = 10  // Balanced play
     }
 

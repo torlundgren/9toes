@@ -4,15 +4,15 @@
     "boards": [
       ["X", "X", "X", null, null, null, null, null, null],
       ["X", "X", "X", null, null, null, null, null, null],
-      ["X", "X", null, null, null, null, null, null, null],
+      ["X", "X", null, null, "O", "X", null, "X", "O"],
+      ["O", "O", "O", null, null, null, null, null, null],
       [null, null, null, null, null, null, null, null, null],
       [null, null, null, null, null, null, null, null, null],
-      [null, null, null, null, null, null, null, null, null],
-      [null, null, null, null, null, null, null, null, null],
+      ["O", "O", "O", null, null, null, null, null, null],
       [null, null, null, null, null, null, null, null, null],
       [null, null, null, null, null, null, null, null, null]
     ],
-    "local": ["X", "X", null, null, null, null, null, null, null],
+    "local": ["X", "X", null, "O", null, null, "O", null, null],
     "nextBoard": 2,
     "turn": "O",
     "result": null,
@@ -21,5 +21,5 @@
     "pendingDouble": null
   },
   "expectedMove": { "bi": 2, "ci": 2 },
-  "reason": "AI must play cell 2 on board 2 to block X from winning board 2 and the game"
+  "reason": "Cells 3 and 6 point at decided boards, giving X a free choice and the win at board 2 cell 2. Only blocking there stops it"
 }

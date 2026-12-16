@@ -27,6 +27,11 @@ final class SelfPlayTests: XCTestCase {
         XCTAssertGreaterThan(tally.margin, 3)
     }
 
+    func testHardBeatsMedium() {
+        let tally = playPairing(.hard, .medium, games: 20, cube: false, seed: 1)
+        XCTAssertGreaterThan(tally.margin, 3)
+    }
+
     func testOptions() throws {
         let options = try Options(["hard", "medium", "--games", "20", "--seed", "9", "--cube"])
         XCTAssertEqual(options.pairings.count, 1)

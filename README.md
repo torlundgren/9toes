@@ -43,6 +43,7 @@ src/
     engine.ts      Types, rules, legal moves, win detection
     state.ts       Immutable move/cube transitions
     ai.ts          Move scoring, difficulty, cube decisions, commentary
+    lookahead.ts   Search used by the hard level
     fixtures/      Shared golden fixtures (see Testing)
   components/    MiniBoard (decorative), DoublingCube
   pages/         Landing
@@ -85,21 +86,21 @@ Swift engine and app:
 
 ```sh
 cd swift
-swift test           # 37 tests
+swift test           # 40 tests
 swift build
 ```
 
 ## Testing
 
-The engine carries the behavior worth protecting, so it gets the tests: **52 TS tests**
-and **37 Swift tests**.
+The engine carries the behavior worth protecting, so it gets the tests: **66 TS tests**
+and **40 Swift tests**.
 
 The interesting part is `src/game/fixtures/` — JSON fixtures describing a board state,
 a move, and the expected outcome. Both test suites load the *same* fixtures, which is
 what keeps the TypeScript and Swift engines behaviorally identical rather than merely
 similar. They cover rule invariants (forced board, fall-through to free choice, win
 detection), AI sanity (never miss an immediate win or block), and exact scoring
-snapshots.
+snapshots, including the hard level's lookahead scores for every legal move.
 
 SwiftPM resources must live inside the test target, so the fixtures are physically
 duplicated into `swift/Tests/NineToesEngineTests/Fixtures/`. `src/game/fixtures/` is
@@ -119,6 +120,18 @@ The check covers contents, files missing from the Swift copy, and orphans left b
 it. `swift test` has no equivalent hook, so editing fixtures while working only in Swift
 skips the local gate — CI runs the same check on every pull request, so drift is caught
 before merge either way.
+
+## AI levels
+
+| Level | How it picks a move |
+| --- | --- |
+| Easy | Scores one move at a time, picks from a wide range of decent moves, and plays 15% of moves at random |
+| Medium | Scores one move at a time and picks from the best few |
+| Hard | Looks four moves ahead (its own, the reply, and so on) and picks among the near-equal best |
+
+Hard's depth is `HARD_DEPTH` in `src/game/ai.ts` and `hardDepth` in
+`swift/Sources/NineToesEngine/AI.swift`; change both together. A lower number makes it
+easier to beat.
 
 ## AI self-play
 

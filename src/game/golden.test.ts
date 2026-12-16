@@ -18,7 +18,8 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { applyMove } from "./state";
 import { pickMove, scoreMove } from "./ai";
-import type { GameState, Move } from "./engine";
+import { lookaheadScores } from "./lookahead";
+import { legalMoves, type GameState, type Move } from "./engine";
 
 // Import fixtures
 import forcedToFreeChoice from "./fixtures/forced-to-free-choice.json";
@@ -31,6 +32,7 @@ import aiMustBlockGame from "./fixtures/ai-must-block-game.json";
 import aiMustWinLocal from "./fixtures/ai-must-win-local.json";
 import aiMustBlockLocal from "./fixtures/ai-must-block-local.json";
 import scoringGameWin from "./fixtures/scoring-game-win.json";
+import hardLookahead from "./fixtures/hard-lookahead.json";
 
 // ─────────────────────────────────────────────────────────────
 // Rule Invariant Tests
@@ -107,6 +109,13 @@ describe("Golden: AI Must Not Blunder", () => {
 
     const state = aiMustBlockGame.state as GameState;
     const expected = aiMustBlockGame.expectedMove as Move;
+
+    // Every other move must really lose at once, or the fixture proves nothing
+    for (const move of legalMoves(state)) {
+      const next = applyMove(state, move);
+      const opponentWins = legalMoves(next).some((reply) => applyMove(next, reply).result === next.turn);
+      expect(opponentWins).toBe(move.ci !== expected.ci);
+    }
 
     const move = pickMove(state, "hard");
 
@@ -218,5 +227,16 @@ describe("Golden: Scoring Snapshots", () => {
     const winScore = scoreMove(state, { bi: 0, ci: 2 });
 
     expect(winScore).toBeGreaterThanOrEqual(100);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
+// Lookahead Snapshots (hard mode)
+// ─────────────────────────────────────────────────────────────
+
+describe("Golden: Lookahead", () => {
+  it.each(hardLookahead.positions)("scores every move as recorded: $name", ({ state, scores }) => {
+    const actual = lookaheadScores(state as GameState, hardLookahead.depth);
+    expect(actual.map((m) => m.score)).toEqual(scores);
   });
 });
