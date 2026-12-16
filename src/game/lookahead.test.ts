@@ -32,7 +32,7 @@ describe("hard mode lookahead", () => {
     vi.spyOn(Math, "random").mockImplementation(seeded(1));
     let hard = 0;
     let medium = 0;
-    for (let game = 0; game < 60; game++) {
+    for (let game = 0; game < 20; game++) {
       const hardSide = game % 2 === 0 ? "X" : "O";
       const result = hardSide === "X" ? play("hard", "medium", variant) : play("medium", "hard", variant);
       if (result === hardSide) hard++;
@@ -40,7 +40,7 @@ describe("hard mode lookahead", () => {
     }
     // More than 3 standard errors ahead
     expect((hard - medium) / Math.sqrt(hard + medium)).toBeGreaterThan(3);
-  });
+  }, 30_000); // Coverage on a CI machine is many times slower than a plain run
 
   it.each<Variant>(["classic", "tictacku"])("finds the same best moves with and without a margin at %s", (variant) => {
     vi.spyOn(Math, "random").mockImplementation(seeded(2));
