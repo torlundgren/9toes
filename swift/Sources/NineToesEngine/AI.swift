@@ -303,16 +303,25 @@ private let aiLosingComments = [
     "Okay, you've got the edge.",
 ]
 
+/// How often the AI remarks on a move that didn't win a local board.
+private let commentChance = 0.7
+
 /// Generate AI commentary on the player's move
 public func generateCommentary(
     stateBefore: GameState,
     stateAfter: GameState,
     move: Move
 ) -> String? {
-    // Only comment ~35% of the time to avoid being annoying
-    guard Double.random(in: 0..<1) <= 0.35 else { return nil }
-
     let player = stateBefore.turn
+
+    // Winning a local board always gets a remark
+    let wonLocalBoard = stateBefore.local[move.bi] == .undecided &&
+        stateAfter.local[move.bi] == .player(player)
+    if wonLocalBoard { return localWinComments.randomElement() }
+
+    // Otherwise stay quiet now and then, to avoid being annoying
+    guard Double.random(in: 0..<1) <= commentChance else { return nil }
+
     let moves = legalMoves(stateBefore)
     guard !moves.isEmpty else { return nil }
 
@@ -325,10 +334,6 @@ public func generateCommentary(
     let thisMove = scored.first { $0.move == move }
     let moveScore = thisMove?.score ?? 0
     let moveRank = scored.firstIndex { $0.move == move } ?? 0
-
-    // Check if player won a local board
-    let wonLocalBoard = stateBefore.local[move.bi] == .undecided &&
-        stateAfter.local[move.bi] == .player(player)
 
     // Check if player blocked AI from winning a local board
     let aiPlayer = player.other
@@ -348,10 +353,6 @@ public func generateCommentary(
     let isBlunder = scoreFromBest > scoreRange * 0.8 && scoreRange > 30
 
     // Prioritize specific events
-    if wonLocalBoard {
-        return localWinComments.randomElement()
-    }
-
     if blockedWin && Double.random(in: 0..<1) > 0.5 {
         return blockComments.randomElement()
     }
