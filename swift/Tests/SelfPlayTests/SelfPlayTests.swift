@@ -4,13 +4,13 @@ import XCTest
 
 final class SelfPlayTests: XCTestCase {
     func testSameSeedRepeatsTheSameGames() {
-        let run = { playPairing(.hard, .easy, games: 50, cube: true, seed: 7) }
+        let run = { playPairing(.medium, .easy, games: 50, cube: true, seed: 7) }
         XCTAssertEqual(run(), run())
     }
 
     func testDifferentSeedsPlayDifferentGames() {
-        let one = playPairing(.hard, .easy, games: 50, cube: true, seed: 1)
-        let two = playPairing(.hard, .easy, games: 50, cube: true, seed: 2)
+        let one = playPairing(.medium, .easy, games: 50, cube: true, seed: 1)
+        let two = playPairing(.medium, .easy, games: 50, cube: true, seed: 2)
         XCTAssertNotEqual(one, two)
     }
 
@@ -24,6 +24,11 @@ final class SelfPlayTests: XCTestCase {
 
     func testMediumBeatsEasy() {
         let tally = playPairing(.medium, .easy, games: 300, cube: false, seed: 1)
+        XCTAssertGreaterThan(tally.margin, 3)
+    }
+
+    func testHardBeatsMedium() {
+        let tally = playPairing(.hard, .medium, games: 20, cube: false, seed: 1)
         XCTAssertGreaterThan(tally.margin, 3)
     }
 

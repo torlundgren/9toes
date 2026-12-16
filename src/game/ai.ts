@@ -12,6 +12,7 @@ import {
   type Player,
   type Variant,
 } from "./engine";
+import { lookaheadScores } from "./lookahead";
 
 // ─────────────────────────────────────────────────────────────
 // Scoring Helpers
@@ -150,7 +151,16 @@ export function scoreMove(state: GameState, move: Move, variant: Variant = "clas
 // Public API
 // ─────────────────────────────────────────────────────────────
 
-/** Pick the best move for the current player using heuristic scoring */
+/** How many moves ahead hard looks, counting its own. Keep in step with AI.swift. */
+const HARD_DEPTH = 4;
+
+/** Hard picks at random among moves this close to its best, so games vary */
+const HARD_MARGIN = 3;
+
+/**
+ * Pick a move for the current player: easy and medium score one move at a time,
+ * hard looks ahead
+ */
 export function pickMove(state: GameState, difficulty: Difficulty = "medium", variant: Variant = "classic"): Move | null {
   const moves = legalMoves(state);
   if (moves.length === 0) return null;
@@ -158,6 +168,14 @@ export function pickMove(state: GameState, difficulty: Difficulty = "medium", va
   // Easy: 15% chance of random move (blunder)
   if (difficulty === "easy" && Math.random() < 0.15) {
     return moves[Math.floor(Math.random() * moves.length)];
+  }
+
+  // Hard: look ahead, then pick among the moves that come out near-equal
+  if (difficulty === "hard") {
+    const scored = lookaheadScores(state, HARD_DEPTH, variant, HARD_MARGIN);
+    const best = Math.max(...scored.map((m) => m.score));
+    const top = scored.filter((m) => m.score >= best - HARD_MARGIN);
+    return top[Math.floor(Math.random() * top.length)];
   }
 
   // Score all moves
@@ -176,9 +194,6 @@ export function pickMove(state: GameState, difficulty: Difficulty = "medium", va
   switch (difficulty) {
     case "easy":
       threshold = 50; // Wide range - picks from many moves
-      break;
-    case "hard":
-      threshold = 3; // Tight range - near-optimal
       break;
     case "medium":
     default:

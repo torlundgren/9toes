@@ -1,0 +1,223 @@
+{
+  "description": "Hard mode: score of every legal move, in legalMoves order, looking `depth` moves ahead",
+  "comment": "Positions from self-play. If the search or its values change on purpose, record new scores and check that both engines agree",
+  "depth": 4,
+  "positions": [
+    {
+      "name": "after 0 moves, free choice",
+      "state": {
+        "boards": [
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null]
+        ],
+        "local": [null,null,null,null,null,null,null,null,null],
+        "nextBoard": null,
+        "turn": "X",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [0,-2,0,-2,0,-2,0,-2,0,0,-2,0,-2,-2,-2,0,-2,0,0,-2,0,-2,0,-2,0,-2,0,0,-2,0,-2,-2,-2,0,-2,0,0,-2,0,-2,0,-2,0,-2,0,0,-2,0,-2,-2,-2,0,-2,0,0,-2,0,-2,0,-2,0,-2,0,0,-2,0,-2,-2,-2,0,-2,0,0,-2,0,-2,0,-2,0,-2,0]
+    },
+    {
+      "name": "after 7 moves, board 3",
+      "state": {
+        "boards": [
+          [null,null,null,null,"X",null,null,null,null],
+          [null,null,"O",null,null,null,null,null,null],
+          [null,null,null,"X",null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,"O",null,null,null,"X"],
+          [null,null,null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,"X",null,null,null,null,null,null,null],
+          [null,null,null,null,null,null,null,"O",null]
+        ],
+        "local": [null,null,null,null,null,null,null,null,null],
+        "nextBoard": 3,
+        "turn": "O",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [-14,-8,-14,-8,-12,-8,-6,-16,-6]
+    },
+    {
+      "name": "after 16 moves, board 2",
+      "state": {
+        "boards": [
+          [null,null,"O",null,null,"X",null,null,"X"],
+          [null,null,null,null,null,null,"X",null,null],
+          [null,null,null,null,null,null,null,"O",null],
+          [null,null,null,null,null,"X",null,null,null],
+          [null,"O",null,null,null,null,null,null,null],
+          ["O",null,null,null,null,null,"O",null,null],
+          [null,null,"X","O",null,null,null,null,"X"],
+          ["X",null,null,null,"X",null,null,null,null],
+          ["O",null,null,null,null,null,null,"O",null]
+        ],
+        "local": [null,null,null,null,null,null,null,null,null],
+        "nextBoard": 2,
+        "turn": "X",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [-2,4,-2,2,2,-104,-2,-10]
+    },
+    {
+      "name": "after 25 moves, free choice",
+      "state": {
+        "boards": [
+          [null,null,null,"X","X","X",null,null,null],
+          [null,null,"X",null,null,"X",null,null,"X"],
+          ["O","O","O",null,null,"O",null,null,null],
+          ["O","O","X",null,null,null,null,null,null],
+          ["O",null,null,"X",null,null,"O",null,null],
+          [null,null,"X",null,"O",null,"O",null,null],
+          ["O",null,"X",null,"X",null,"X",null,null],
+          [null,null,null,null,null,null,null,null,null],
+          [null,"O","X",null,null,null,null,null,null]
+        ],
+        "local": ["X","X","O",null,null,null,"X",null,null],
+        "nextBoard": null,
+        "turn": "O",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [-326,-316,-334,-326,-328,-324,-328,-320,-316,-328,-328,-316,-326,-334,-318,-324,-320,-316,-334,-336,-334,-334,-330,-334,-334,-330,-332,-336,-332,-324,-332,-334,-328,-330]
+    },
+    {
+      "name": "after 33 moves, board 4",
+      "state": {
+        "boards": [
+          [null,null,null,null,null,null,"O","O","X"],
+          [null,null,null,null,null,"X",null,null,null],
+          ["X","O","X","O","X",null,"O","X",null],
+          ["X",null,"O","X","O",null,"X",null,null],
+          [null,null,null,"X",null,null,null,"O",null],
+          ["O",null,"O",null,null,null,null,"O",null],
+          [null,null,"X","O","X","X",null,null,"X"],
+          [null,null,"X","O",null,"X",null,null,"X"],
+          [null,null,"O",null,null,null,"O","O",null]
+        ],
+        "local": [null,null,null,"X",null,null,"X","X",null],
+        "nextBoard": 4,
+        "turn": "O",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [-532,-526,-528,-528,-536,-528,-520]
+    },
+    {
+      "name": "after 40 moves, free choice",
+      "state": {
+        "boards": [
+          ["O",null,"X","O","X",null,"X","O",null],
+          ["O",null,null,"O",null,null,"O","O",null],
+          ["O",null,"X",null,"X",null,"X","O","O"],
+          ["X","X","X",null,"O",null,null,null,null],
+          ["X","X","O","O","X",null,null,"O","X"],
+          [null,null,null,null,null,null,null,null,"X"],
+          ["O",null,null,null,null,null,null,"O","X"],
+          ["X","X","X",null,null,null,null,null,null],
+          ["O","O",null,"X","O","O",null,null,"X"]
+        ],
+        "local": ["X","O","X","X","X",null,null,"X",null],
+        "nextBoard": null,
+        "turn": "X",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [812,610,818,610,816,810,818,810,610,814,618,620,816,804,606,822,606]
+    },
+    {
+      "name": "after 46 moves, board 7",
+      "state": {
+        "boards": [
+          [null,"O",null,null,"O",null,null,"O","O"],
+          ["O","X","O","X","O","X","X","O","X"],
+          ["X",null,"X","X","O",null,"X",null,"O"],
+          ["X","O","O",null,null,null,null,"O",null],
+          ["X","X","O","O","X",null,"O","X","O"],
+          [null,null,null,null,"O",null,null,"X",null],
+          [null,"X","O",null,"O","O","X",null,null],
+          ["O",null,"X","X","X",null,"O",null,null],
+          ["X",null,null,null,"X",null,null,null,"X"]
+        ],
+        "local": ["O","D","X",null,"X",null,null,null,"X"],
+        "nextBoard": 7,
+        "turn": "X",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [120,362,382,122]
+    },
+    {
+      "name": "after 52 moves, free choice",
+      "state": {
+        "boards": [
+          ["X","O",null,"X",null,null,"X",null,"O"],
+          ["X","X","X","X","O","O","O",null,null],
+          ["O",null,"X","O","X",null,"O",null,null],
+          [null,"X",null,"X","O",null,"O","O",null],
+          ["O","X","O",null,"X",null,null,"X","O"],
+          [null,null,null,null,null,null,"X","X","X"],
+          ["O","X","O",null,"O","O","X","O","X"],
+          ["O",null,"O","O","X","X","X","O","X"],
+          [null,"O","X",null,"O",null,"X","O",null]
+        ],
+        "local": ["X","X","O",null,"X","X",null,null,"O"],
+        "nextBoard": null,
+        "turn": "X",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [0,0,-996000,-996000,0,0]
+    },
+    {
+      "name": "after 57 moves, board 3",
+      "state": {
+        "boards": [
+          [null,null,null,"X","X","O","O","O","O"],
+          ["X","X","X","X","O","O",null,null,"X"],
+          ["O",null,"X","O","O","X","X",null,"O"],
+          ["O","O","X","X","X","O","O",null,"X"],
+          ["X","X","O",null,"O",null,"O",null,null],
+          ["O","O",null,"X","X",null,"O","X","O"],
+          ["X","O",null,"O","X",null,null,"O","X"],
+          [null,null,"X",null,"X",null,"X",null,null],
+          ["X","X","O","O",null,"X","X","O","O"]
+        ],
+        "local": ["O","X","O",null,"O",null,"X","X",null],
+        "nextBoard": 3,
+        "turn": "O",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "scores": [0]
+    }
+  ]
+}

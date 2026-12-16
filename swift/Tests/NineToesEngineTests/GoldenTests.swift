@@ -33,6 +33,18 @@ struct ScoringFixture: Codable {
     let expectedScore: Int
 }
 
+struct LookaheadFixture: Codable {
+    struct Position: Codable {
+        let name: String
+        let state: FixtureGameState
+        /// One score per legal move, in `legalMoves` order
+        let scores: [Int]
+    }
+    let description: String
+    let depth: Int
+    let positions: [Position]
+}
+
 /// Intermediate type for decoding JSON fixtures
 struct FixtureGameState: Codable {
     let boards: [[String?]]
@@ -420,5 +432,33 @@ final class AITests: XCTestCase {
                        .undecided, .undecided, .undecided, .undecided]
 
         XCTAssertFalse(shouldAcceptDouble(state))
+    }
+}
+
+// MARK: - Lookahead Snapshots (hard mode)
+
+final class LookaheadTests: XCTestCase {
+
+    func testScoresMatchTheSharedFixture() throws {
+        let fixture: LookaheadFixture = try loadFixture("hard-lookahead")
+        XCTAssertFalse(fixture.positions.isEmpty)
+        for position in fixture.positions {
+            let scores = lookaheadScores(position.state.toGameState(), depth: fixture.depth).map(\.score)
+            XCTAssertEqual(scores, position.scores, position.name)
+        }
+    }
+
+    /// The margin only saves time: the moves near the best must come out the same
+    func testMarginKeepsTheSameTopMoves() throws {
+        let fixture: LookaheadFixture = try loadFixture("hard-lookahead")
+        for position in fixture.positions {
+            let state = position.state.toGameState()
+            let pruned = lookaheadScores(state, depth: fixture.depth, margin: 3).map(\.score)
+            let best = try XCTUnwrap(position.scores.max())
+            XCTAssertEqual(pruned.max(), best, position.name)
+            XCTAssertEqual(
+                pruned.indices.filter { pruned[$0] >= best - 3 },
+                position.scores.indices.filter { position.scores[$0] >= best - 3 }, position.name)
+        }
     }
 }
