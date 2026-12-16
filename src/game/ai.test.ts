@@ -76,6 +76,24 @@ describe("pickAIMove", () => {
     expect(comment).toBe("Nice, you got that board!");
   });
 
+  it("always comments on a won board, but only sometimes on other moves", () => {
+    const state = initialState();
+    state.boards[0][0] = "X";
+    state.boards[0][1] = "X";
+    state.nextBoard = 0;
+    const comment = (ci: number) => {
+      const move = { bi: 0, ci };
+      return generateCommentary(state, applyMove(state, move), move);
+    };
+
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    expect(comment(2)).not.toBeNull();
+    expect(comment(8)).toBeNull();
+
+    vi.spyOn(Math, "random").mockReturnValue(0.69);
+    expect(comment(8)).not.toBeNull();
+  });
+
   it("returns blunder commentary for a much worse move", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     const state = initialState();

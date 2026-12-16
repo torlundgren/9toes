@@ -327,6 +327,9 @@ function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+/** How often the AI remarks on a move that didn't win a local board. */
+const COMMENT_CHANCE = 0.7;
+
 /** Generate AI commentary on the player's move */
 export function generateCommentary(
   stateBefore: GameState,
@@ -334,10 +337,16 @@ export function generateCommentary(
   move: Move,
   variant: Variant = "classic"
 ): string | null {
-  // Only comment ~30% of the time to avoid being annoying
-  if (Math.random() > 0.35) return null;
-
   const player = stateBefore.turn;
+
+  // Winning a local board always gets a remark
+  const wonLocalBoard = stateBefore.local[move.bi] === null &&
+    (stateAfter.local[move.bi] === player);
+  if (wonLocalBoard) return pick(LOCAL_WIN_COMMENTS);
+
+  // Otherwise stay quiet now and then, to avoid being annoying
+  if (Math.random() > COMMENT_CHANCE) return null;
+
   const moves = legalMoves(stateBefore);
   if (moves.length === 0) return null;
 
@@ -353,10 +362,6 @@ export function generateCommentary(
   const thisMove = scored.find((s) => s.move.bi === move.bi && s.move.ci === move.ci);
   const moveScore = thisMove?.score ?? 0;
   const moveRank = scored.findIndex((s) => s.move.bi === move.bi && s.move.ci === move.ci);
-
-  // Check if player won a local board
-  const wonLocalBoard = stateBefore.local[move.bi] === null &&
-    (stateAfter.local[move.bi] === player);
 
   // Check if player blocked AI from winning a local board
   const aiPlayer = other(player);
@@ -376,10 +381,6 @@ export function generateCommentary(
   const isBlunder = scoreFromBest > scoreRange * 0.8 && scoreRange > 30;
 
   // Prioritize specific events
-  if (wonLocalBoard) {
-    return pick(LOCAL_WIN_COMMENTS);
-  }
-
   if (blockedWin && Math.random() > 0.5) {
     return pick(BLOCK_COMMENTS);
   }
