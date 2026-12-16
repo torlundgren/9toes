@@ -50,7 +50,8 @@ src/
   App.tsx        The playable game
 swift/
   Sources/NineToesEngine/   Swift port of the same engine; consumed by 9toes-ios
-  Tests/                    Mirrors the TS golden tests
+  Sources/selfplay/         Command-line AI-vs-AI games (see AI self-play)
+  Tests/                    Mirrors the TS golden tests; self-play tests
 scripts/
   check-fixtures.mjs        Guards fixture parity across the two ports
 .github/workflows/
@@ -85,14 +86,14 @@ Swift engine:
 
 ```sh
 cd swift
-swift test           # 31 tests
+swift test           # 37 tests
 swift build
 ```
 
 ## Testing
 
 The engine carries the behavior worth protecting, so it gets the tests: **52 TS tests**
-and **31 Swift tests**.
+and **37 Swift tests**.
 
 The interesting part is `src/game/fixtures/` — JSON fixtures describing a board state,
 a move, and the expected outcome. Both test suites load the *same* fixtures, which is
@@ -119,6 +120,23 @@ The check covers contents, files missing from the Swift copy, and orphans left b
 it. `swift test` has no equivalent hook, so editing fixtures while working only in Swift
 skips the local gate — CI runs the same check on every pull request, so drift is caught
 before merge either way.
+
+## AI self-play
+
+`selfplay` plays the AI levels against each other with no app or simulator, to check that
+each level really is stronger than the one below it:
+
+```sh
+cd swift
+swift run -c release selfplay                         # every pairing, 1,000 games each
+swift run -c release selfplay hard medium --games 5000
+swift run -c release selfplay --cube --seed 7         # doubling cube on, another seed
+```
+
+The same seed and options give the same games. The levels alternate moving first.
+`margin` is the win difference in standard errors: under about 3, treat the two levels as
+equal. It plays the Swift engine's classic rules only; `src/game/ai.ts` has its own copy
+of the AI, so change both together.
 
 ## CI
 
