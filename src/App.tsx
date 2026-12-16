@@ -29,6 +29,7 @@ type Stats = {
 const STATS_KEY = "9toes-stats";
 const THEME_KEY = "9toes-theme";
 const BOARD_THEME_KEY = "9toes-board-theme";
+const DIFFICULTY_KEY = "9toes-difficulty";
 
 type Theme = "light" | "dark";
 type BoardTheme = "basic" | "wood" | "metallic" | "paper";
@@ -64,6 +65,25 @@ function loadBoardTheme(): BoardTheme {
 function saveBoardTheme(theme: BoardTheme) {
   try {
     localStorage.setItem(BOARD_THEME_KEY, theme);
+  } catch {
+    // Ignore
+  }
+}
+
+// New players start on easy; after that, whatever they last picked.
+function loadDifficulty(): Difficulty {
+  try {
+    const saved = localStorage.getItem(DIFFICULTY_KEY);
+    if (saved === "easy" || saved === "medium" || saved === "hard") return saved;
+  } catch {
+    // Ignore
+  }
+  return "easy";
+}
+
+function saveDifficulty(difficulty: Difficulty) {
+  try {
+    localStorage.setItem(DIFFICULTY_KEY, difficulty);
   } catch {
     // Ignore
   }
@@ -108,7 +128,7 @@ export default function App() {
   const [vsAI, setVsAI] = useState(true);
   const [useCube, setUseCube] = useState(false);
   const [sideChoice, setSideChoice] = useState<"X" | "O" | "R">("X");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [difficulty, setDifficulty] = useState<Difficulty>(loadDifficulty);
   const [playerSide, setPlayerSide] = useState<Player | null>(null);
   const [aiThinking, setAiThinking] = useState(false);
   const [stats, setStats] = useState<Stats>(loadStats);
@@ -142,6 +162,11 @@ export default function App() {
   useEffect(() => {
     saveBoardTheme(boardTheme);
   }, [boardTheme]);
+
+  // Remember the difficulty when it changes
+  useEffect(() => {
+    saveDifficulty(difficulty);
+  }, [difficulty]);
 
   // Auto-dismiss commentary after 3 seconds
   useEffect(() => {
