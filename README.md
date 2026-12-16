@@ -87,14 +87,13 @@ Swift engine:
 
 ```sh
 cd swift
-swift test           # 40 tests
+swift test
 swift build
 ```
 
 ## Testing
 
-The engine carries the behavior worth protecting, so it gets the tests: **66 TS tests**
-and **40 Swift tests**.
+The engine carries the behavior worth protecting, so it gets the tests.
 
 The interesting part is `src/game/fixtures/` — JSON fixtures describing a board state,
 a move, and the expected outcome. Both test suites load the *same* fixtures, which is
