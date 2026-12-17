@@ -45,6 +45,17 @@ struct LookaheadFixture: Codable {
     let positions: [Position]
 }
 
+struct RatingFixture: Codable {
+    struct Position: Codable {
+        let name: String
+        let state: FixtureGameState
+        /// One rating per legal move, in `legalMoves` order
+        let ratings: [MoveRating]
+    }
+    let description: String
+    let positions: [Position]
+}
+
 /// Intermediate type for decoding JSON fixtures
 struct FixtureGameState: Codable {
     let boards: [[String?]]
@@ -459,6 +470,41 @@ final class LookaheadTests: XCTestCase {
             XCTAssertEqual(
                 pruned.indices.filter { pruned[$0] >= best - 3 },
                 position.scores.indices.filter { position.scores[$0] >= best - 3 }, position.name)
+        }
+    }
+}
+
+// MARK: - Move Ratings (AI commentary)
+
+final class MoveRatingTests: XCTestCase {
+
+    func testRatingsMatchTheSharedFixture() throws {
+        let fixture: RatingFixture = try loadFixture("move-ratings")
+        XCTAssertFalse(fixture.positions.isEmpty)
+        for position in fixture.positions {
+            let state = position.state.toGameState()
+            XCTAssertEqual(legalMoves(state).map { rateMove(state, $0) }, position.ratings, position.name)
+        }
+    }
+
+    func testOnlyBadMovesAreCriticized() throws {
+        let fixture: RatingFixture = try loadFixture("move-ratings")
+        let critical = badMoveComments + blunderComments
+        for position in fixture.positions {
+            let state = position.state.toGameState()
+            for (move, rating) in zip(legalMoves(state), position.ratings) {
+                let after = applyMove(state, move)
+                let wonBoard = after.local[move.bi] == .player(state.turn)
+                let deserved: [MoveRating] = wonBoard ? [.throwsGame] : [.bad, .blunder, .throwsGame]
+                // Comments are random and sometimes skipped, so ask a few times
+                for _ in 0..<10 {
+                    guard let comment = generateCommentary(stateBefore: state, stateAfter: after, move: move)
+                    else { continue }
+                    XCTAssertEqual(
+                        critical.contains(comment), deserved.contains(rating),
+                        "\(position.name), \(move), \(rating): \(comment)")
+                }
+            }
         }
     }
 }

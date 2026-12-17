@@ -100,7 +100,8 @@ a move, and the expected outcome. Both test suites load the *same* fixtures, whi
 what keeps the TypeScript and Swift engines behaviorally identical rather than merely
 similar. They cover rule invariants (forced board, fall-through to free choice, win
 detection), AI sanity (never miss an immediate win or block), and exact scoring
-snapshots, including the hard level's lookahead scores for every legal move.
+snapshots, including the hard level's lookahead scores for every legal move and how the
+AI judges each one when it comments.
 
 SwiftPM resources must live inside the test target, so the fixtures are physically
 duplicated into `swift/Tests/NineToesEngineTests/Fixtures/`. `src/game/fixtures/` is
@@ -132,6 +133,9 @@ before merge either way.
 Hard's depth is `HARD_DEPTH` in `src/game/ai.ts` and `hardDepth` in
 `swift/Sources/NineToesEngine/AI.swift`; change both together. A lower number makes it
 easier to beat.
+
+At every level, the AI's comments on your moves use the same lookahead (`rateMove`), so a
+good move is never called a mistake. The depth affects those too.
 
 ## AI self-play
 

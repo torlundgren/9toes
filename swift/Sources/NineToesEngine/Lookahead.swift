@@ -15,6 +15,9 @@ private let fullMask = 511
 private let winScore = 1_000_000
 private let plyCost = 1_000
 
+/// A score beyond this, either way, means a forced win or loss
+let forcedScore = 900_000
+
 /// The position as bit masks. "mine" is the side to move, "theirs" the opponent.
 private struct SearchPosition {
     var mine: [Int]

@@ -12,7 +12,7 @@ import {
   type Player,
   type Variant,
 } from "./engine";
-import { lookaheadScores } from "./lookahead";
+import { FORCED_SCORE, lookaheadScores } from "./lookahead";
 
 // ─────────────────────────────────────────────────────────────
 // Scoring Helpers
@@ -293,7 +293,7 @@ const GREAT_MOVE_COMMENTS = [
   "You're making this tough.",
 ];
 
-const BAD_MOVE_COMMENTS = [
+export const BAD_MOVE_COMMENTS = [
   "Interesting choice...",
   "Hmm, are you sure?",
   "Bold strategy.",
@@ -303,7 +303,7 @@ const BAD_MOVE_COMMENTS = [
   "If you say so...",
 ];
 
-const BLUNDER_COMMENTS = [
+export const BLUNDER_COMMENTS = [
   "Oh no...",
   "That might be a mistake.",
   "Are you feeling okay?",
@@ -345,6 +345,41 @@ function pick<T>(arr: T[]): T {
 /** How often the AI remarks on a move that didn't win a local board. */
 const COMMENT_CHANCE = 0.7;
 
+export type MoveRating =
+  | "great"    // Near-best, when at least half of the legal moves were clearly worse
+  | "good"
+  | "fine"     // Neither good nor bad, or the only legal move
+  | "bad"
+  | "blunder"
+  | "throwsGame" // Allows a forced loss that another move avoids
+  | "winning"  // Forces a win
+  | "losing";  // Every move loses
+
+/** How far below the best move, in lookahead points, a move may fall. Keep in step with AI.swift. */
+const GOOD_LOSS = 10;
+const BAD_LOSS = 50;
+const BLUNDER_LOSS = 100; // About what a board is worth
+
+/** Judge a move by looking as far ahead as hard does, so remarks agree with how it plays */
+export function rateMove(state: GameState, move: Move, variant: Variant = "classic"): MoveRating {
+  const scored = lookaheadScores(state, HARD_DEPTH, variant);
+  const score = scored.find((m) => m.bi === move.bi && m.ci === move.ci)?.score;
+  if (score === undefined) return "fine"; // Not a legal move
+
+  const best = Math.max(...scored.map((m) => m.score));
+  if (best < -FORCED_SCORE) return "losing";
+  if (score > FORCED_SCORE) return "winning";
+  if (score < -FORCED_SCORE) return "throwsGame";
+  if (best > FORCED_SCORE) return "bad"; // Misses a forced win
+
+  const loss = best - score;
+  if (loss >= BLUNDER_LOSS) return "blunder";
+  if (loss >= BAD_LOSS) return "bad";
+  if (loss > GOOD_LOSS || scored.length === 1) return "fine";
+  const clearlyWorse = scored.filter((m) => best - m.score >= BAD_LOSS).length;
+  return loss <= HARD_MARGIN && clearlyWorse * 2 >= scored.length ? "great" : "good";
+}
+
 /** Generate AI commentary on the player's move */
 export function generateCommentary(
   stateBefore: GameState,
@@ -353,78 +388,31 @@ export function generateCommentary(
   variant: Variant = "classic"
 ): string | null {
   const player = stateBefore.turn;
+  const wonLocalBoard = stateBefore.local[move.bi] === null && stateAfter.local[move.bi] === player;
 
-  // Winning a local board always gets a remark
-  const wonLocalBoard = stateBefore.local[move.bi] === null &&
-    (stateAfter.local[move.bi] === player);
+  // Stay quiet now and then, to avoid being annoying, but never about a won board
+  if (!wonLocalBoard && Math.random() > COMMENT_CHANCE) return null;
+
+  const rating = rateMove(stateBefore, move, variant);
+
+  // Nothing kind to say about throwing the game away, not even for a won board
+  if (rating === "throwsGame") return pick(BLUNDER_COMMENTS);
   if (wonLocalBoard) return pick(LOCAL_WIN_COMMENTS);
 
-  // Otherwise stay quiet now and then, to avoid being annoying
-  if (Math.random() > COMMENT_CHANCE) return null;
+  if (rating === "blunder") return pick(BLUNDER_COMMENTS);
+  if (rating === "bad") return pick(BAD_MOVE_COMMENTS);
 
-  const moves = legalMoves(stateBefore);
-  if (moves.length === 0) return null;
-
-  // Score all moves to evaluate this one
-  const scored = moves.map((m) => ({
-    move: m,
-    score: scoreMove(stateBefore, m, variant),
-  }));
-  scored.sort((a, b) => b.score - a.score);
-
-  const bestScore = scored[0].score;
-  const worstScore = scored[scored.length - 1].score;
-  const thisMove = scored.find((s) => s.move.bi === move.bi && s.move.ci === move.ci);
-  const moveScore = thisMove?.score ?? 0;
-  const moveRank = scored.findIndex((s) => s.move.bi === move.bi && s.move.ci === move.ci);
-
-  // Check if player blocked AI from winning a local board
+  // Did the player stop the AI from winning this board?
   const aiPlayer = other(player);
   const boardCopy = stateBefore.boards[move.bi].slice();
   boardCopy[move.ci] = aiPlayer;
-  const blockedWin = evalWinner9(boardCopy) === aiPlayer;
+  if (evalWinner9(boardCopy) === aiPlayer && Math.random() > 0.5) return pick(BLOCK_COMMENTS);
 
-  // Position evaluation
-  const positionBefore = evaluatePosition(stateBefore, aiPlayer, variant);
-  const positionAfter = evaluatePosition(stateAfter, aiPlayer, variant);
-
-  const scoreRange = bestScore - worstScore;
-  const scoreFromBest = bestScore - moveScore;
-  const isTopMove = moveRank <= 2 || scoreFromBest < 10;
-  const isGoodMove = scoreFromBest < scoreRange * 0.3;
-  const isBadMove = scoreFromBest > scoreRange * 0.6;
-  const isBlunder = scoreFromBest > scoreRange * 0.8 && scoreRange > 30;
-
-  // Prioritize specific events
-  if (blockedWin && Math.random() > 0.5) {
-    return pick(BLOCK_COMMENTS);
+  switch (rating) {
+    case "winning": return pick(AI_LOSING_COMMENTS);
+    case "losing": return pick(AI_WINNING_COMMENTS);
+    case "great": return pick(GREAT_MOVE_COMMENTS);
+    case "good": return pick(GOOD_MOVE_COMMENTS);
+    case "fine": return null;
   }
-
-  // Comment on move quality
-  if (isBlunder && scoreRange > 20) {
-    return pick(BLUNDER_COMMENTS);
-  }
-
-  if (isBadMove && scoreRange > 15) {
-    return pick(BAD_MOVE_COMMENTS);
-  }
-
-  if (isTopMove && bestScore > 50) {
-    return pick(GREAT_MOVE_COMMENTS);
-  }
-
-  if (isGoodMove) {
-    return pick(GOOD_MOVE_COMMENTS);
-  }
-
-  // Comment on position change
-  if (positionAfter < positionBefore - 20) {
-    return pick(AI_LOSING_COMMENTS);
-  }
-
-  if (positionAfter > positionBefore + 20) {
-    return pick(AI_WINNING_COMMENTS);
-  }
-
-  return null;
 }

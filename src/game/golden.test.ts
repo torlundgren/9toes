@@ -17,7 +17,7 @@
 
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { applyMove } from "./state";
-import { pickMove, scoreMove } from "./ai";
+import { BAD_MOVE_COMMENTS, BLUNDER_COMMENTS, generateCommentary, pickMove, rateMove, scoreMove } from "./ai";
 import { lookaheadScores } from "./lookahead";
 import { legalMoves, type GameState, type Move } from "./engine";
 
@@ -33,6 +33,7 @@ import aiMustWinLocal from "./fixtures/ai-must-win-local.json";
 import aiMustBlockLocal from "./fixtures/ai-must-block-local.json";
 import scoringGameWin from "./fixtures/scoring-game-win.json";
 import hardLookahead from "./fixtures/hard-lookahead.json";
+import moveRatings from "./fixtures/move-ratings.json";
 
 // ─────────────────────────────────────────────────────────────
 // Rule Invariant Tests
@@ -238,5 +239,36 @@ describe("Golden: Lookahead", () => {
   it.each(hardLookahead.positions)("scores every move as recorded: $name", ({ state, scores }) => {
     const actual = lookaheadScores(state as GameState, hardLookahead.depth);
     expect(actual.map((m) => m.score)).toEqual(scores);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
+// Move Ratings (AI commentary)
+// ─────────────────────────────────────────────────────────────
+
+describe("Golden: Move Ratings", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(moveRatings.positions)("rates every move as recorded: $name", ({ state, ratings }) => {
+    const before = state as GameState;
+    expect(legalMoves(before).map((move) => rateMove(before, move))).toEqual(ratings);
+  });
+
+  it.each(moveRatings.positions)("criticizes the bad moves and only those: $name", ({ state, ratings }) => {
+    const before = state as GameState;
+    const critical = [...BAD_MOVE_COMMENTS, ...BLUNDER_COMMENTS];
+    legalMoves(before).forEach((move, i) => {
+      const after = applyMove(before, move);
+      const wonBoard = after.local[move.bi] === before.turn;
+      const deserved = wonBoard ? ["throwsGame"] : ["bad", "blunder", "throwsGame"];
+      // 0.6 gets past the chance of silence and picks the block comment if there is one
+      for (const roll of [0, 0.3, 0.6]) {
+        vi.spyOn(Math, "random").mockReturnValue(roll);
+        const comment = generateCommentary(before, after, move);
+        expect(critical.includes(comment ?? "")).toBe(deserved.includes(ratings[i]));
+      }
+    });
   });
 });
