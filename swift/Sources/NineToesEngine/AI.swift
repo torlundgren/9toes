@@ -284,7 +284,7 @@ private let greatMoveComments = [
     "You're making this tough.",
 ]
 
-private let badMoveComments = [
+let badMoveComments = [
     "Interesting choice...",
     "Hmm, are you sure?",
     "Bold strategy.",
@@ -294,7 +294,7 @@ private let badMoveComments = [
     "If you say so...",
 ]
 
-private let blunderComments = [
+let blunderComments = [
     "Oh no...",
     "That might be a mistake.",
     "Are you feeling okay?",
@@ -329,8 +329,57 @@ private let aiLosingComments = [
     "Okay, you've got the edge.",
 ]
 
+/// For moves that are neither good nor bad, so these must not judge the move
+let banterComments = [
+    "So many toes, so little time.",
+    "I'm keeping my toes crossed.",
+    "This little piggy played tic-tac-toe.",
+    "Nine boards. Who thought of this?",
+    "I'd stretch, but I have no legs.",
+    "Beep boop. Just kidding.",
+    "Don't mind me, just counting toes.",
+    "I could do this all day. Literally.",
+    "No peeking at my circuits.",
+    "Is it warm in here, or is it my CPU?",
+]
+
 /// How often the AI remarks on a move that didn't win a local board.
 private let commentChance = 0.7
+
+enum MoveRating: String, Codable {
+    case great    // Near-best, when at least half of the legal moves were clearly worse
+    case good
+    case fine     // Neither good nor bad, or the only legal move
+    case bad
+    case blunder
+    case throwsGame  // Allows a forced loss that another move avoids
+    case winning  // Forces a win
+    case losing   // Every move loses
+}
+
+/// How far below the best move, in lookahead points, a move may fall. Keep in step with ai.ts.
+private let goodLoss = 10
+private let badLoss = 50
+private let blunderLoss = 100  // About what a board is worth
+
+/// Judge a move by looking as far ahead as hard does, so remarks agree with how it plays
+func rateMove(_ state: GameState, _ move: Move) -> MoveRating {
+    let scored = lookaheadScores(state, depth: hardDepth)
+    guard let score = scored.first(where: { $0.move == move })?.score,
+          let best = scored.map(\.score).max() else { return .fine }  // Not a legal move
+
+    if best < -forcedScore { return .losing }
+    if score > forcedScore { return .winning }
+    if score < -forcedScore { return .throwsGame }
+    if best > forcedScore { return .bad }  // Misses a forced win
+
+    let loss = best - score
+    if loss >= blunderLoss { return .blunder }
+    if loss >= badLoss { return .bad }
+    if loss > goodLoss || scored.count == 1 { return .fine }
+    let clearlyWorse = scored.filter { best - $0.score >= badLoss }.count
+    return loss <= hardMargin && clearlyWorse * 2 >= scored.count ? .great : .good
+}
 
 /// Generate AI commentary on the player's move
 public func generateCommentary(
@@ -339,75 +388,35 @@ public func generateCommentary(
     move: Move
 ) -> String? {
     let player = stateBefore.turn
-
-    // Winning a local board always gets a remark
     let wonLocalBoard = stateBefore.local[move.bi] == .undecided &&
         stateAfter.local[move.bi] == .player(player)
+
+    // Stay quiet now and then, to avoid being annoying, but never about a won board
+    if !wonLocalBoard && Double.random(in: 0..<1) > commentChance { return nil }
+
+    let rating = rateMove(stateBefore, move)
+
+    // Nothing kind to say about throwing the game away, not even for a won board
+    if rating == .throwsGame { return blunderComments.randomElement() }
     if wonLocalBoard { return localWinComments.randomElement() }
 
-    // Otherwise stay quiet now and then, to avoid being annoying
-    guard Double.random(in: 0..<1) <= commentChance else { return nil }
+    if rating == .blunder { return blunderComments.randomElement() }
+    if rating == .bad { return badMoveComments.randomElement() }
 
-    let moves = legalMoves(stateBefore)
-    guard !moves.isEmpty else { return nil }
-
-    // Score all moves to evaluate this one
-    let scored = moves.map { (move: $0, score: scoreMove(stateBefore, $0)) }
-        .sorted { $0.score > $1.score }
-
-    let bestScore = scored[0].score
-    let worstScore = scored[scored.count - 1].score
-    let thisMove = scored.first { $0.move == move }
-    let moveScore = thisMove?.score ?? 0
-    let moveRank = scored.firstIndex { $0.move == move } ?? 0
-
-    // Check if player blocked AI from winning a local board
+    // Did the player stop the AI from winning this board?
     let aiPlayer = player.other
     var boardCopy = stateBefore.boards[move.bi]
     boardCopy[move.ci] = aiPlayer
-    let blockedWin = evalWinner9(boardCopy) == aiPlayer
-
-    // Position evaluation
-    let positionBefore = evaluatePosition(stateBefore, aiPlayer)
-    let positionAfter = evaluatePosition(stateAfter, aiPlayer)
-
-    let scoreRange = bestScore - worstScore
-    let scoreFromBest = bestScore - moveScore
-    let isTopMove = moveRank <= 2 || scoreFromBest < 10
-    let isGoodMove = scoreFromBest < scoreRange * 0.3
-    let isBadMove = scoreFromBest > scoreRange * 0.6
-    let isBlunder = scoreFromBest > scoreRange * 0.8 && scoreRange > 30
-
-    // Prioritize specific events
-    if blockedWin && Double.random(in: 0..<1) > 0.5 {
+    if evalWinner9(boardCopy) == aiPlayer && Double.random(in: 0..<1) > 0.5 {
         return blockComments.randomElement()
     }
 
-    // Comment on move quality
-    if isBlunder && scoreRange > 20 {
-        return blunderComments.randomElement()
+    switch rating {
+    case .winning: return aiLosingComments.randomElement()
+    case .losing: return aiWinningComments.randomElement()
+    case .great: return greatMoveComments.randomElement()
+    case .good: return goodMoveComments.randomElement()
+    case .fine: return banterComments.randomElement()
+    case .bad, .blunder, .throwsGame: return nil  // Already returned above
     }
-
-    if isBadMove && scoreRange > 15 {
-        return badMoveComments.randomElement()
-    }
-
-    if isTopMove && bestScore > 50 {
-        return greatMoveComments.randomElement()
-    }
-
-    if isGoodMove {
-        return goodMoveComments.randomElement()
-    }
-
-    // Comment on position change
-    if positionAfter < positionBefore - 20 {
-        return aiLosingComments.randomElement()
-    }
-
-    if positionAfter > positionBefore + 20 {
-        return aiWinningComments.randomElement()
-    }
-
-    return nil
 }

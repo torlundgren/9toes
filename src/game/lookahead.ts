@@ -26,6 +26,9 @@ const FULL_MASK = 511;
 const WIN_SCORE = 1_000_000;
 const PLY_COST = 1_000;
 
+/** A score beyond this, either way, means a forced win or loss */
+export const FORCED_SCORE = 900_000;
+
 /** The position as bit masks. "mine" is the side to move, "theirs" the opponent. */
 interface SearchPosition {
   mine: number[];

@@ -1,0 +1,150 @@
+{
+  "description": "How the AI judges every legal move, in legalMoves order, when it comments",
+  "comment": "Positions from self-play. If the ratings change on purpose, record new ones and check that both engines agree",
+  "positions": [
+    {
+      "name": "after 58 moves, free choice",
+      "state": {
+        "boards": [
+          ["O",null,"O","X","X","X","X","O","O"],
+          ["O",null,"X",null,null,"O",null,null,"X"],
+          [null,null,"O","O","X","X",null,"X","O"],
+          ["X","X","X",null,"O",null,null,"O","O"],
+          ["X","O","X","X","O","O","O","X","X"],
+          ["X",null,null,"O","O","X","X","O","X"],
+          ["O",null,null,null,"O",null,null,null,"O"],
+          ["X","O","O",null,"X",null,"X","X","O"],
+          ["X","X",null,"X","X","O","O","O","O"]
+        ],
+        "local": ["X",null,null,"X","D",null,"O",null,"O"],
+        "nextBoard": null,
+        "turn": "X",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "ratings": ["bad","throwsGame","throwsGame","throwsGame","throwsGame","throwsGame","throwsGame","throwsGame","throwsGame","great","bad","blunder"]
+    },
+    {
+      "name": "after 51 moves, free choice",
+      "state": {
+        "boards": [
+          ["X","X","X",null,null,null,"O",null,null],
+          ["O","O","O","X","X",null,"O","O","X"],
+          [null,null,"X","O","O","O",null,null,null],
+          [null,null,"O",null,"X","O","X","O","O"],
+          ["X","X","O","O","O","X","X","O",null],
+          [null,"O",null,null,"X",null,"X","X","O"],
+          ["O","X","X","X","O",null,"O",null,"O"],
+          ["X",null,null,"X","X","O",null,null,null],
+          [null,"X","X",null,"O","X",null,null,"X"]
+        ],
+        "local": ["X","O","O","O",null,null,"O",null,"X"],
+        "nextBoard": null,
+        "turn": "O",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "ratings": ["blunder","blunder","great","blunder","blunder","blunder","blunder","fine","good","good"]
+    },
+    {
+      "name": "after 38 moves, board 5",
+      "state": {
+        "boards": [
+          ["O",null,null,"X","X",null,"O","O","X"],
+          ["X","O",null,"X",null,null,"X",null,null],
+          [null,"X",null,null,"X",null,null,"X",null],
+          [null,null,null,null,"O","O",null,null,"X"],
+          ["X",null,"O","O","O","O","X",null,"X"],
+          ["X",null,null,null,null,null,null,null,null],
+          ["O",null,null,null,"O",null,"X",null,"O"],
+          ["O","O","O",null,"X",null,null,"X",null],
+          [null,null,"O",null,"X",null,"X","O","O"]
+        ],
+        "local": [null,"X","X",null,"O",null,"O","O",null],
+        "nextBoard": 5,
+        "turn": "X",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "ratings": ["throwsGame","throwsGame","winning","throwsGame","bad","throwsGame","throwsGame","throwsGame"]
+    },
+    {
+      "name": "after 47 moves, board 1",
+      "state": {
+        "boards": [
+          [null,null,"X",null,"X",null,"X",null,null],
+          [null,"X",null,null,null,"O",null,null,null],
+          ["X",null,"O","X","O","X","X",null,"O"],
+          [null,"O","O",null,"X",null,"X",null,null],
+          ["O",null,null,"O","O",null,"X","X","O"],
+          ["O",null,null,"X","X",null,"O","O","X"],
+          ["O",null,"X","O","O",null,"O",null,"X"],
+          [null,null,"O",null,"O",null,"O","X","X"],
+          ["O","X","X",null,"X","X","X","O","O"]
+        ],
+        "local": ["X",null,"X",null,"O",null,"O","O","X"],
+        "nextBoard": 1,
+        "turn": "O",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "ratings": ["losing","losing","losing","losing","losing","losing","losing"]
+    },
+    {
+      "name": "after 54 moves, free choice",
+      "state": {
+        "boards": [
+          ["X","X",null,"X","X","O","O","X","O"],
+          ["X","O","O","O","X",null,"X",null,null],
+          ["O",null,"X","O","X",null,"O",null,null],
+          [null,null,"X","O","O","O","O",null,"X"],
+          ["O","O","O",null,"X","X","X","O","O"],
+          [null,"X","X",null,null,null,"X",null,"O"],
+          ["X","O","X","X","O","O","O","X",null],
+          ["O",null,null,null,"O",null,null,"X","O"],
+          ["O","X","X",null,"X",null,"X",null,null]
+        ],
+        "local": ["X",null,"O","O","O",null,null,"O","X"],
+        "nextBoard": null,
+        "turn": "X",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "ratings": ["blunder","blunder","great","blunder","blunder","blunder","blunder","blunder","blunder"]
+    },
+    {
+      "name": "after 57 moves, free choice",
+      "state": {
+        "boards": [
+          ["X","X",null,"X","X","O","O","X","O"],
+          ["X","O","O","O","X",null,"X",null,"X"],
+          ["O",null,"X","O","X",null,"O",null,null],
+          [null,null,"X","O","O","O","O",null,"X"],
+          ["O","O","O",null,"X","X","X","O","O"],
+          ["O","X","X",null,"X",null,"X",null,"O"],
+          ["X","O","X","X","O","O","O","X",null],
+          ["O",null,null,null,"O",null,null,"X","O"],
+          ["O","X","X",null,"X",null,"X",null,null]
+        ],
+        "local": ["X","X","O","O","O","X",null,"O","X"],
+        "nextBoard": null,
+        "turn": "O",
+        "result": null,
+        "cubeValue": 1,
+        "cubeOwner": null,
+        "pendingDouble": null
+      },
+      "ratings": ["fine"]
+    }
+  ]
+}
