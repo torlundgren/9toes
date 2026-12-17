@@ -487,7 +487,7 @@ final class MoveRatingTests: XCTestCase {
         }
     }
 
-    func testOnlyBadMovesAreCriticized() throws {
+    func testOnlyBadMovesAreCriticizedAndOnlyFineOnesGetBanter() throws {
         let fixture: RatingFixture = try loadFixture("move-ratings")
         let critical = badMoveComments + blunderComments
         for position in fixture.positions {
@@ -503,6 +503,9 @@ final class MoveRatingTests: XCTestCase {
                     XCTAssertEqual(
                         critical.contains(comment), deserved.contains(rating),
                         "\(position.name), \(move), \(rating): \(comment)")
+                    if banterComments.contains(comment) {
+                        XCTAssertTrue(rating == .fine && !wonBoard, "\(position.name), \(move), \(rating): \(comment)")
+                    }
                 }
             }
         }

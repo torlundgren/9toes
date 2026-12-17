@@ -338,6 +338,20 @@ const AI_LOSING_COMMENTS = [
   "Okay, you've got the edge.",
 ];
 
+/** For moves that are neither good nor bad, so these must not judge the move */
+export const BANTER_COMMENTS = [
+  "So many toes, so little time.",
+  "I'm keeping my toes crossed.",
+  "This little piggy played tic-tac-toe.",
+  "Nine boards. Who thought of this?",
+  "I'd stretch, but I have no legs.",
+  "Beep boop. Just kidding.",
+  "Don't mind me, just counting toes.",
+  "I could do this all day. Literally.",
+  "No peeking at my circuits.",
+  "Is it warm in here, or is it my CPU?",
+];
+
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -413,6 +427,6 @@ export function generateCommentary(
     case "losing": return pick(AI_WINNING_COMMENTS);
     case "great": return pick(GREAT_MOVE_COMMENTS);
     case "good": return pick(GOOD_MOVE_COMMENTS);
-    case "fine": return null;
+    case "fine": return pick(BANTER_COMMENTS);
   }
 }

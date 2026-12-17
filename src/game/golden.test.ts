@@ -17,7 +17,15 @@
 
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { applyMove } from "./state";
-import { BAD_MOVE_COMMENTS, BLUNDER_COMMENTS, generateCommentary, pickMove, rateMove, scoreMove } from "./ai";
+import {
+  BAD_MOVE_COMMENTS,
+  BANTER_COMMENTS,
+  BLUNDER_COMMENTS,
+  generateCommentary,
+  pickMove,
+  rateMove,
+  scoreMove,
+} from "./ai";
 import { lookaheadScores } from "./lookahead";
 import { legalMoves, type GameState, type Move } from "./engine";
 
@@ -256,7 +264,7 @@ describe("Golden: Move Ratings", () => {
     expect(legalMoves(before).map((move) => rateMove(before, move))).toEqual(ratings);
   });
 
-  it.each(moveRatings.positions)("criticizes the bad moves and only those: $name", ({ state, ratings }) => {
+  it.each(moveRatings.positions)("criticizes only bad moves and banters about fine ones: $name", ({ state, ratings }) => {
     const before = state as GameState;
     const critical = [...BAD_MOVE_COMMENTS, ...BLUNDER_COMMENTS];
     legalMoves(before).forEach((move, i) => {
@@ -268,6 +276,8 @@ describe("Golden: Move Ratings", () => {
         vi.spyOn(Math, "random").mockReturnValue(roll);
         const comment = generateCommentary(before, after, move);
         expect(critical.includes(comment ?? "")).toBe(deserved.includes(ratings[i]));
+        // A roll of 0 never picks a block comment
+        if (roll === 0) expect(BANTER_COMMENTS.includes(comment ?? "")).toBe(ratings[i] === "fine" && !wonBoard);
       }
     });
   });

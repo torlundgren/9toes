@@ -329,6 +329,20 @@ private let aiLosingComments = [
     "Okay, you've got the edge.",
 ]
 
+/// For moves that are neither good nor bad, so these must not judge the move
+let banterComments = [
+    "So many toes, so little time.",
+    "I'm keeping my toes crossed.",
+    "This little piggy played tic-tac-toe.",
+    "Nine boards. Who thought of this?",
+    "I'd stretch, but I have no legs.",
+    "Beep boop. Just kidding.",
+    "Don't mind me, just counting toes.",
+    "I could do this all day. Literally.",
+    "No peeking at my circuits.",
+    "Is it warm in here, or is it my CPU?",
+]
+
 /// How often the AI remarks on a move that didn't win a local board.
 private let commentChance = 0.7
 
@@ -402,6 +416,7 @@ public func generateCommentary(
     case .losing: return aiWinningComments.randomElement()
     case .great: return greatMoveComments.randomElement()
     case .good: return goodMoveComments.randomElement()
-    case .fine, .bad, .blunder, .throwsGame: return nil  // The last three have already returned
+    case .fine: return banterComments.randomElement()
+    case .bad, .blunder, .throwsGame: return nil  // Already returned above
     }
 }
